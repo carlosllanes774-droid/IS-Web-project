@@ -3,250 +3,231 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Road to 90 | Pitch Tracker</title>
+    <title>Gotham Rooftop Run</title>
     <style>
-        body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #edf0f3; color: #1f2937; }
-        header { background: #202124; color: white; padding: 24px; }
-        header div, main { max-width: 900px; margin: auto; }
-        header a { color: #f4d87b; }
-        h1 { margin: 14px 0 4px; font-size: 36px; }
-        h2 { margin: 0 0 12px; font-size: 20px; }
-        main { padding: 20px; }
-        .panel { background: white; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .stat { background: #f4f6f8; padding: 15px; border-radius: 8px; }
-        .number { display: block; font-size: 30px; font-weight: bold; margin-top: 8px; }
-        .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 130px; }
-        form, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-        input, select, button { font: inherit; padding: 12px; border: 1px solid #b5bbc4; border-radius: 7px; box-sizing: border-box; }
-        button { background: #24364b; color: white; cursor: pointer; }
-        button:hover { background: #38526c; }
-        button.secondary { color: #24364b; background: white; }
-        button.secondary:hover { background: #eef1f5; }
-        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #c28c22; outline-offset: 3px; }
-        .track { background: #e0e5ea; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; }
-        #progress { height: 100%; background: #21805d; width: 0; transition: width .2s; }
-        .chart { display: flex; align-items: end; gap: 8px; min-height: 150px; overflow-x: auto; padding: 16px 0 2px; }
-        .bar-group { flex: 1; min-width: 49px; max-width: 90px; text-align: center; font-size: 12px; }
-        .bar { border-radius: 5px 5px 0 0; background: #38526c; margin: 5px 0; width: 100%; }
-        .bar.goal { background: #21805d; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 10px 5px; border-bottom: 1px solid #e3e6e9; }
-        .delete { padding: 5px 10px; font-size: 13px; }
-        .muted { color: #5e6875; font-size: 14px; }
-        #message { min-height: 20px; color: #1c7350; }
-        @media (max-width: 460px) { .stats { grid-template-columns: 1fr; } main { padding: 12px; } .panel { padding: 14px; } }
+        body { margin: 0; background: #171b26; color: #f5f2e9; font-family: Arial, Helvetica, sans-serif; line-height: 1.6; }
+        header, main, footer { max-width: 900px; margin: auto; padding: 20px; }
+        a { color: #ffe178; }
+        h1 { margin-bottom: 0; }
+        header p { margin-top: 8px; }
+        .scores { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 12px; }
+        canvas { display: block; width: 100%; background: #202a40; border: 2px solid #68738b; border-radius: 8px; box-sizing: border-box; touch-action: manipulation; }
+        .controls { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+        button { font: inherit; font-weight: bold; padding: 10px 22px; border: 0; border-radius: 6px; background: #ffe178; color: #171b26; cursor: pointer; touch-action: manipulation; }
+        button:hover { background: #fff0ae; }
+        button:disabled { opacity: .5; cursor: default; }
+        button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+        .instructions { background: #252c3b; padding: 16px 20px; border-radius: 8px; margin-top: 24px; }
+        .instructions h2 { font-size: 20px; margin-top: 0; }
+        #message { min-height: 26px; }
+        footer { color: #c3cad7; font-size: 14px; }
     </style>
 </head>
 <body>
-    <!-- Heading links -->
     <header>
-        <div>
-            <a href="AboutMe.html">Back to About Me</a> |
-            <a href="../index.html">Home</a>
-            <h1>Road to 90</h1>
-            <p>Keep track of your pitching velocity and progress.</p>
-        </div>
+        <a href="AboutMe.html">Back to About Me</a> | <a href="../index.html">Home</a>
+        <h1>Gotham Rooftop Run</h1>
+        <p>I'm trying to become a faster sprinter. Apparently this means running on rooftops and collecting bananas. Don't ask.</p>
     </header>
     <main>
-        <!-- Input for each pitch -->
-        <div class="panel">
-            <h2>Log a pitch</h2>
-            <form id="pitchForm">
-                <div class="field">
-                    <label for="velocity">Velocity (mph)</label>
-                    <input id="velocity" type="number" min="1" max="130" step="0.1" placeholder="85" required>
-                </div>
-                <div class="field">
-                    <label for="pitchType">Pitch type</label>
-                    <select id="pitchType">
-                        <option>Fastball</option><option>Changeup</option><option>Curveball</option><option>Slider</option><option>Other</option>
-                    </select>
-                </div>
-                <button type="submit">Add pitch</button>
-            </form>
-            <p id="message" role="status" aria-live="polite"></p>
+        <div class="scores" aria-label="Current score">
+            <span>Distance: <strong id="distance">0</strong> m</span>
+            <span>Bananas: <strong id="bananas">0</strong></span>
+            <span>Score: <strong id="score">0</strong></span>
+            <span>Best: <strong id="best">0</strong></span>
         </div>
-
-        <!-- Statistics -->
-        <div class="panel">
-            <h2>My progress</h2>
-            <div class="stats">
-                <div class="stat">Pitches logged<span class="number" id="total">0</span></div>
-                <div class="stat">Average mph<span class="number" id="average">—</span></div>
-                <div class="stat">Fastest mph<span class="number" id="fastest">—</span></div>
-            </div>
-            <p id="goalText">Log your first pitch to get started.</p>
-            <div class="track" role="progressbar" id="goalBar" aria-label="Progress toward goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
-            <form id="goalForm" style="margin-top: 18px;">
-                <div class="field">
-                    <label for="goal">Goal velocity (mph)</label>
-                    <input id="goal" type="number" min="1" max="130" step="0.1" value="90" required>
-                </div>
-                <button class="secondary" type="submit">Update goal</button>
-            </form>
+        <canvas id="game" width="900" height="360" tabindex="0" aria-label="Rooftop running game. Press Space or Up to jump over vents and collect bananas. Use the buttons below to start or pause."></canvas>
+        <div class="controls">
+            <button id="start" type="button">Start running</button>
+            <button id="jump" type="button" disabled>Jump</button>
+            <button id="pause" type="button" disabled>Pause</button>
         </div>
-
-        <!-- Pitch chart -->
-        <div class="panel">
-            <h2>Last 12 pitches</h2>
-            <p class="muted">Each bar shows the speed of one pitch. Green means you reached your goal.</p>
-            <div id="chart" class="chart" aria-label="Pitch velocity chart"></div>
-        </div>
-
-        <!-- Previous pitches -->
-        <div class="panel">
-            <h2>Pitch history</h2>
-            <table><thead><tr><th>Pitch</th><th>Speed</th><th>Type</th><th>Action</th></tr></thead><tbody id="history"></tbody></table>
-            <p class="muted" id="historyNote">Pitches are saved in this browser.</p>
-            <div class="actions">
-                <button class="secondary" id="sample" type="button">Try sample pitches</button>
-                <button class="secondary" id="clear" type="button">Clear all</button>
-            </div>
+        <p id="message" role="status" aria-live="polite">Gotham is safe. Your banana collection is not.</p>
+        <div class="instructions">
+            <h2>How to play</h2>
+            <p>Press <strong>Space</strong> or <strong>↑</strong> to jump. On your phone, tap the game or the Jump button. Jump over the rooftop vents and grab bananas along the way.</p>
+            <p>Each banana adds 25 points. You also get points for distance. It gets faster as you go. Hit a vent and your run is over. Press P or use Pause if you need a break.</p>
+            <p>Why bananas? I honestly don't know. Also, there are no roof gaps. Gotham finally fixed something.</p>
         </div>
     </main>
-
+    <footer>Best score saves in this browser when storage is available. Built with HTML, CSS, JavaScript, and a questionable amount of bananas.</footer>
     <script>
-        // Variables for pitches and goal
-        let pitches = [];
-        let goal = 90;
-        const key = "roadTo90-pitches";
-        const goalKey = "roadTo90-goal";
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        const ground = 290;
+        const runner = { x: 100, y: ground - 48, width: 30, height: 48, velocity: 0 };
+        let obstacles = [];
+        let bananas = [];
+        let distance = 0;
+        let bananaCount = 0;
+        let speed = 300;
+        let spawnTimer = 1.5;
+        let running = false;
+        let paused = false;
+        let lastTime = 0;
+        let best = 0;
+        const message = document.getElementById("message");
+        const startButton = document.getElementById("start");
+        const jumpButton = document.getElementById("jump");
+        const pauseButton = document.getElementById("pause");
+        try { best = Math.max(0, Number(localStorage.getItem("gotham-best")) || 0); } catch (error) { /* The game still works without storage. */ }
 
-        // Load saved from a previous visit
-        try {
-            const saved = JSON.parse(localStorage.getItem(key) || "[]");
-            if (Array.isArray(saved)) {
-                pitches = saved.filter(pitch => pitch && Number.isFinite(pitch.speed) && pitch.speed > 0 && pitch.speed <= 130 && typeof pitch.type === "string");
-            }
-            const savedGoal = Number(localStorage.getItem(goalKey));
-            if (savedGoal > 0 && savedGoal <= 130) goal = savedGoal;
-        } catch (error) {
-            pitches = [];
+        function score() { return Math.floor(distance) + bananaCount * 25; }
+        function updateScores() {
+            document.getElementById("distance").textContent = Math.floor(distance);
+            document.getElementById("bananas").textContent = bananaCount;
+            document.getElementById("score").textContent = score();
+            document.getElementById("best").textContent = best;
         }
-        document.getElementById("goal").value = goal;
-
-        function savePitches() {
-            try {
-                localStorage.setItem(key, JSON.stringify(pitches));
-                localStorage.setItem(goalKey, goal);
-            } catch (error) {
-                document.getElementById("historyNote").textContent = "Browser storage is unavailable. Pitches will reset when you leave.";
+        function startGame() {
+            obstacles = [];
+            bananas = [];
+            distance = 0;
+            bananaCount = 0;
+            speed = 300;
+            spawnTimer = 1.5;
+            runner.y = ground - runner.height;
+            runner.velocity = 0;
+            running = true;
+            paused = false;
+            startButton.textContent = "Restart";
+            jumpButton.disabled = false;
+            pauseButton.disabled = false;
+            pauseButton.textContent = "Pause";
+            message.textContent = "Run fast. Collect bananas. Very important Batman stuff.";
+            updateScores();
+        }
+        function jump() {
+            if (running && !paused && runner.y >= ground - runner.height) runner.velocity = -650;
+        }
+        function togglePause() {
+            if (!running) return;
+            paused = !paused;
+            pauseButton.textContent = paused ? "Resume" : "Pause";
+            jumpButton.disabled = paused;
+            message.textContent = paused ? "Banana break. Press Resume when you're ready." : "Back to extremely serious rooftop business.";
+        }
+        // Rectangle collisions. Small margins make the vents a little more forgiving.
+        function touches(a, b) {
+            return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+        }
+        function endGame() {
+            running = false;
+            best = Math.max(best, score());
+            try { localStorage.setItem("gotham-best", best); } catch (error) { /* Storage may be blocked. */ }
+            startButton.textContent = "Try again";
+            jumpButton.disabled = true;
+            pauseButton.disabled = true;
+            message.textContent = "A vent. My one weakness. " + bananaCount + " bananas, " + score() + " points. Try again?";
+            updateScores();
+        }
+        function update(seconds) {
+            distance += speed * seconds / 25;
+            speed = Math.min(500, 300 + distance * 1.2);
+            runner.velocity += 1800 * seconds;
+            runner.y = Math.min(ground - runner.height, runner.y + runner.velocity * seconds);
+            if (runner.y === ground - runner.height) runner.velocity = 0;
+            spawnTimer -= seconds;
+            if (spawnTimer <= 0) {
+                const height = 30 + Math.random() * 18;
+                obstacles.push({ x: 940, y: ground - height, width: 36, height: height });
+                // A banana above each vent rewards a well-timed jump.
+                bananas.push({ x: 948, y: ground - 122, width: 24, height: 28 });
+                spawnTimer = 1.4 + Math.random() * .5;
+            }
+            const hitbox = { x: runner.x + 5, y: runner.y + 5, width: runner.width - 10, height: runner.height - 7 };
+            for (const obstacle of obstacles) {
+                obstacle.x -= speed * seconds;
+                if (touches(hitbox, obstacle)) { endGame(); return; }
+            }
+            for (const banana of bananas) {
+                banana.x -= speed * seconds;
+                if (!banana.collected && touches(runner, banana)) {
+                    banana.collected = true;
+                    bananaCount++;
+                }
+            }
+            obstacles = obstacles.filter(obstacle => obstacle.x > -60);
+            bananas = bananas.filter(banana => banana.x > -60 && !banana.collected);
+            updateScores();
+        }
+        function draw() {
+            ctx.clearRect(0, 0, 900, 360);
+            ctx.fillStyle = "#202a40";
+            ctx.fillRect(0, 0, 900, 360);
+            ctx.fillStyle = "#fff0b5";
+            ctx.beginPath(); ctx.arc(755, 64, 27, 0, Math.PI * 2); ctx.fill();
+            // A simple skyline moves more slowly than the roof.
+            const offset = distance * 4 % 150;
+            for (let i = -1; i < 8; i++) {
+                const x = i * 150 - offset;
+                const height = 75 + (i + 8) % 3 * 30;
+                ctx.fillStyle = "#111a2c";
+                ctx.fillRect(x, ground - height, 110, height);
+                ctx.fillStyle = "#a99962";
+                for (let row = 0; row < 3; row++) {
+                    ctx.fillRect(x + 20, ground - height + 18 + row * 20, 8, 9);
+                    ctx.fillRect(x + 65, ground - height + 18 + row * 20, 8, 9);
+                }
+            }
+            ctx.fillStyle = "#596478"; ctx.fillRect(0, ground, 900, 10);
+            ctx.fillStyle = "#303747"; ctx.fillRect(0, ground + 10, 900, 60);
+            ctx.fillStyle = "#737d90";
+            for (let i = 0; i < 14; i++) ctx.fillRect(i * 80 - distance * 25 % 80, ground + 30, 38, 3);
+            for (const obstacle of obstacles) {
+                ctx.fillStyle = "#9ba4b2";
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                ctx.fillStyle = "#414c60";
+                for (let i = 0; i < 3; i++) ctx.fillRect(obstacle.x + 6, obstacle.y + 8 + i * 8, 24, 3);
+            }
+            ctx.font = "26px Arial"; ctx.textBaseline = "top";
+            for (const banana of bananas) ctx.fillText("🍌", banana.x - 2, banana.y);
+            // Our low-budget rooftop hero: cape, ears, belt, and legs.
+            const x = runner.x, y = runner.y;
+            ctx.fillStyle = "#0b0e15";
+            ctx.beginPath(); ctx.moveTo(x + 10, y + 15); ctx.lineTo(x - 22, y + 39); ctx.lineTo(x + 15, y + 35); ctx.fill();
+            ctx.fillStyle = "#a0aabb"; ctx.fillRect(x + 5, y + 17, 23, 22);
+            ctx.fillStyle = "#0b0e15";
+            ctx.fillRect(x + 6, y + 4, 22, 16); ctx.fillRect(x + 6, y, 5, 8); ctx.fillRect(x + 23, y, 5, 8);
+            ctx.fillStyle = "#ffe178"; ctx.fillRect(x + 5, y + 32, 23, 4);
+            ctx.fillStyle = "white"; ctx.fillRect(x + 19, y + 10, 5, 3);
+            const stride = running && !paused && runner.y === ground - runner.height ? Math.sin(distance * 4) * 4 : 0;
+            ctx.fillStyle = "#0b0e15"; ctx.fillRect(x + 5 + stride, y + 39, 8, 9); ctx.fillRect(x + 20 - stride, y + 39, 8, 9);
+            if (!running || paused) {
+                ctx.fillStyle = "rgba(10, 14, 24, .7)"; ctx.fillRect(220, 105, 460, 95);
+                ctx.fillStyle = "#fff0b5"; ctx.textAlign = "center"; ctx.font = "bold 26px Arial";
+                ctx.fillText(paused ? "Banana break" : distance > 0 ? "The vent wins this round." : "Gotham needs a banana guy.", 450, 124);
+                ctx.font = "17px Arial";
+                ctx.fillText(paused ? "Press Resume or P" : "Use the button below to run", 450, 164);
+                ctx.textAlign = "left";
             }
         }
-
-        function showMessage(message) {
-            document.getElementById("message").textContent = message;
+        function frame(time) {
+            // Limit a long frame so switching tabs cannot teleport you into a vent.
+            const seconds = Math.min((time - lastTime) / 1000, .03);
+            lastTime = time;
+            if (running && !paused) update(seconds);
+            draw();
+            requestAnimationFrame(frame);
         }
-
-        // Calculate and display stats
-        function updatePage() {
-            let total = pitches.length;
-            let sum = 0;
-            let fastest = 0;
-            for (let i = 0; i < total; i++) {
-                sum += pitches[i].speed;
-                if (pitches[i].speed > fastest) fastest = pitches[i].speed;
+        startButton.addEventListener("click", function () { startGame(); canvas.focus(); });
+        jumpButton.addEventListener("click", function () { jump(); canvas.focus(); });
+        pauseButton.addEventListener("click", function () { togglePause(); canvas.focus(); });
+        canvas.addEventListener("pointerdown", function () { canvas.focus(); jump(); });
+        document.addEventListener("keydown", function (event) {
+            // Let links and buttons keep their normal keyboard behavior.
+            if (event.target.tagName === "BUTTON" || event.target.tagName === "A" || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.code === "Space" || event.code === "ArrowUp") {
+                event.preventDefault();
+                if (!event.repeat) jump();
             }
-            document.getElementById("total").textContent = total;
-            document.getElementById("average").textContent = total ? (sum / total).toFixed(1) : "—";
-            document.getElementById("fastest").textContent = total ? fastest.toFixed(1) : "—";
-            let percent = Math.min(100, fastest / goal * 100);
-            document.getElementById("progress").style.width = percent + "%";
-            document.getElementById("goalBar").setAttribute("aria-valuenow", Math.round(percent));
-            document.getElementById("goalText").textContent = !total ? "Log your first pitch to get started." : fastest >= goal ? "Goal reached! Your fastest pitch is " + fastest.toFixed(1) + " mph." : (goal - fastest).toFixed(1) + " mph until your " + goal + " mph goal.";
-
-            // Generate chart
-            const chart = document.getElementById("chart");
-            chart.replaceChildren();
-            let recent = pitches.slice(-12);
-            let scale = Math.max(goal, fastest, 1);
-            if (!recent.length) chart.textContent = "No pitches logged yet.";
-            for (let i = 0; i < recent.length; i++) {
-                let group = document.createElement("div");
-                group.className = "bar-group";
-                let speed = document.createElement("strong");
-                speed.textContent = recent[i].speed.toFixed(1);
-                let bar = document.createElement("div");
-                bar.className = recent[i].speed >= goal ? "bar goal" : "bar";
-                bar.style.height = Math.max(3, recent[i].speed / scale * 130) + "px";
-                let number = document.createElement("span");
-                number.textContent = "P" + (total - recent.length + i + 1);
-                group.append(speed, bar, number);
-                chart.appendChild(group);
-            }
-
-            // Display each pitch in the table
-            let history = document.getElementById("history");
-            history.replaceChildren();
-            if (!total) {
-                let empty = history.insertRow();
-                let cell = empty.insertCell();
-                cell.colSpan = 4;
-                cell.textContent = "Your pitches will show up here.";
-            }
-            for (let i = total - 1; i >= 0; i--) {
-                let row = history.insertRow();
-                row.insertCell().textContent = i + 1;
-                row.insertCell().textContent = pitches[i].speed.toFixed(1) + " mph";
-                row.insertCell().textContent = pitches[i].type;
-                let button = document.createElement("button");
-                button.textContent = "Remove";
-                button.className = "secondary delete";
-                button.addEventListener("click", function () {
-                    pitches.splice(i, 1);
-                    savePitches();
-                    updatePage();
-                    showMessage("Pitch removed.");
-                });
-                row.insertCell().appendChild(button);
-            }
-        }
-
-        // Add a new pitch
-        document.getElementById("pitchForm").addEventListener("submit", function (event) {
-            event.preventDefault();
-            const speed = Number(document.getElementById("velocity").value);
-            if (!Number.isFinite(speed) || speed < 1 || speed > 130) return;
-            const type = document.getElementById("pitchType").value;
-            pitches.push({speed: speed, type: type});
-            savePitches();
-            updatePage();
-            showMessage(speed.toFixed(1) + " mph " + type.toLowerCase() + " added.");
-            document.getElementById("velocity").value = "";
-            document.getElementById("velocity").focus();
+            if (event.code === "KeyP" && !event.repeat) togglePause();
         });
-
-        // Change goal
-        document.getElementById("goalForm").addEventListener("submit", function (event) {
-            event.preventDefault();
-            const value = Number(document.getElementById("goal").value);
-            if (!Number.isFinite(value) || value < 1 || value > 130) return;
-            goal = value;
-            savePitches();
-            updatePage();
-            showMessage("Goal updated to " + goal + " mph.");
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden && running && !paused) togglePause();
         });
-
-        // Sample data and reset
-        document.getElementById("sample").addEventListener("click", function () {
-            if (pitches.length && !confirm("Add five fictional sample pitches to your current history?")) return;
-            pitches.push({speed: 82, type: "Fastball (sample)"}, {speed: 84.5, type: "Fastball (sample)"}, {speed: 81, type: "Slider (sample)"}, {speed: 85, type: "Fastball (sample)"}, {speed: 86.2, type: "Fastball (sample)"});
-            savePitches();
-            updatePage();
-            showMessage("Fictional sample pitches added.");
-        });
-
-        document.getElementById("clear").addEventListener("click", function () {
-            if (pitches.length && confirm("Clear all pitches from this browser?")) {
-                pitches = [];
-                savePitches();
-                updatePage();
-                showMessage("Pitch history cleared.");
-            }
-        });
-
-        updatePage();
+        updateScores();
+        requestAnimationFrame(frame);
     </script>
 </body>
 </html>
