@@ -27,7 +27,6 @@
     <header>
         <a href="AboutMe.html">Back to About Me</a> | <a href="../index.html">Home</a>
         <h1>Gotham Rooftop Run</h1>
-        <p>I'm trying to become a faster sprinter. Apparently this means running on rooftops and collecting bananas. Don't ask.</p>
     </header>
     <main>
         <div class="scores" aria-label="Current score">
@@ -46,11 +45,10 @@
         <div class="instructions">
             <h2>How to play</h2>
             <p>Press <strong>Space</strong> or <strong>↑</strong> to jump. On your phone, tap the game or the Jump button. Jump over the rooftop vents and grab bananas along the way.</p>
-            <p>Each banana adds 25 points. You also get points for distance. It gets faster as you go. Hit a vent and your run is over. Press P or use Pause if you need a break.</p>
-            <p>Why bananas? I honestly don't know. Also, there are no roof gaps. Gotham finally fixed something.</p>
+            <p>Each banana is 25 points. You also get points for distance. It gets faster as you go. Hit a vent and your run is over. Press P or use Pause if you need a break.</p>
         </div>
     </main>
-    <footer>Best score saves in this browser when storage is available. Built with HTML, CSS, JavaScript, and a questionable amount of bananas.</footer>
+    <footer>Best score saves in this browser when storage is available. Built with HTML, CSS, JavaScript.</footer>
     <script>
         const canvas = document.getElementById("game");
         const ctx = canvas.getContext("2d");
@@ -94,7 +92,7 @@
             jumpButton.disabled = false;
             pauseButton.disabled = false;
             pauseButton.textContent = "Pause";
-            message.textContent = "Run fast. Collect bananas. Very important Batman stuff.";
+            message.textContent = "Run fast. Collect bananas. Very important stuff.";
             updateScores();
         }
         function jump() {
@@ -105,7 +103,7 @@
             paused = !paused;
             pauseButton.textContent = paused ? "Resume" : "Pause";
             jumpButton.disabled = paused;
-            message.textContent = paused ? "Banana break. Press Resume when you're ready." : "Back to extremely serious rooftop business.";
+            message.textContent = paused ? "Banana break. Press Resume when you're ready." : "Back to getting faster.";
         }
         // Rectangle collisions. Small margins make the vents a little more forgiving.
         function touches(a, b) {
@@ -196,7 +194,7 @@
             if (!running || paused) {
                 ctx.fillStyle = "rgba(10, 14, 24, .7)"; ctx.fillRect(220, 105, 460, 95);
                 ctx.fillStyle = "#fff0b5"; ctx.textAlign = "center"; ctx.font = "bold 26px Arial";
-                ctx.fillText(paused ? "Banana break" : distance > 0 ? "The vent wins this round." : "Gotham needs a banana guy.", 450, 124);
+                ctx.fillText(paused ? "Banana break" : distance > 0 ? "You got cooked by a vent." : "Gotham needs a banana guy.", 450, 124);
                 ctx.font = "17px Arial";
                 ctx.fillText(paused ? "Press Resume or P" : "Use the button below to run", 450, 164);
                 ctx.textAlign = "left";
