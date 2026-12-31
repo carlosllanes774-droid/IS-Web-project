@@ -1,0 +1,32 @@
+/* personal changes to bootstrap */
+body {
+    background-color: #f8fafc;
+}
+.navbar {
+    padding: 18px 0;
+}
+.initials-card {
+    background-color: #24364b;
+    color: white;
+    border-radius: 18px;
+    padding: 48px 20px;
+    max-width: 330px;
+}
+.initials-card span {
+    font-size: 90px;
+    font-weight: bold;
+    letter-spacing: -5px;
+}
+.initials-card p {
+    color: #d4e0e8;
+}
+.resume {
+    max-width: 850px;
+}
+.resume-section {
+    border-top: 1px solid #d9e0e6;
+    padding: 24px 0;
+}
+.resume-section h2 {
+    color: #24364b;
+}

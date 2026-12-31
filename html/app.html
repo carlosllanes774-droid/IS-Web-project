@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road to 90 | Pitch Tracker</title>
+    <style>
+        body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #edf0f3; color: #1f2937; }
+        header { background: #202124; color: white; padding: 24px; }
+        header div, main { max-width: 900px; margin: auto; }
+        header a { color: #f4d87b; }
+        h1 { margin: 14px 0 4px; font-size: 36px; }
+        h2 { margin: 0 0 12px; font-size: 20px; }
+        main { padding: 20px; }
+        .panel { background: white; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .stat { background: #f4f6f8; padding: 15px; border-radius: 8px; }
+        .number { display: block; font-size: 30px; font-weight: bold; margin-top: 8px; }
+        .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 130px; }
+        form, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+        input, select, button { font: inherit; padding: 12px; border: 1px solid #b5bbc4; border-radius: 7px; box-sizing: border-box; }
+        button { background: #24364b; color: white; cursor: pointer; }
+        button:hover { background: #38526c; }
+        button.secondary { color: #24364b; background: white; }
+        button.secondary:hover { background: #eef1f5; }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #c28c22; outline-offset: 3px; }
+        .track { background: #e0e5ea; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+        #progress { height: 100%; background: #21805d; width: 0; transition: width .2s; }
+        .chart { display: flex; align-items: end; gap: 8px; min-height: 150px; overflow-x: auto; padding: 16px 0 2px; }
+        .bar-group { flex: 1; min-width: 49px; max-width: 90px; text-align: center; font-size: 12px; }
+        .bar { border-radius: 5px 5px 0 0; background: #38526c; margin: 5px 0; width: 100%; }
+        .bar.goal { background: #21805d; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px 5px; border-bottom: 1px solid #e3e6e9; }
+        .delete { padding: 5px 10px; font-size: 13px; }
+        .muted { color: #5e6875; font-size: 14px; }
+        #message { min-height: 20px; color: #1c7350; }
+        @media (max-width: 460px) { .stats { grid-template-columns: 1fr; } main { padding: 12px; } .panel { padding: 14px; } }
+    </style>
+</head>
+<body>
+    <!-- Heading links -->
+    <header>
+        <div>
+            <a href="AboutMe.html">Back to About Me</a> |
+            <a href="../index.html">Home</a>
+            <h1>Road to 90</h1>
+            <p>Keep track of your pitching velocity and progress.</p>
+        </div>
+    </header>
+    <main>
+        <!-- Input for each pitch -->
+        <div class="panel">
+            <h2>Log a pitch</h2>
+            <form id="pitchForm">
+                <div class="field">
+                    <label for="velocity">Velocity (mph)</label>
+                    <input id="velocity" type="number" min="1" max="130" step="0.1" placeholder="85" required>
+                </div>
+                <div class="field">
+                    <label for="pitchType">Pitch type</label>
+                    <select id="pitchType">
+                        <option>Fastball</option><option>Changeup</option><option>Curveball</option><option>Slider</option><option>Other</option>
+                    </select>
+                </div>
+                <button type="submit">Add pitch</button>
+            </form>
+            <p id="message" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="panel">
+            <h2>My progress</h2>
+            <div class="stats">
+                <div class="stat">Pitches logged<span class="number" id="total">0</span></div>
+                <div class="stat">Average mph<span class="number" id="average">—</span></div>
+                <div class="stat">Fastest mph<span class="number" id="fastest">—</span></div>
+            </div>
+            <p id="goalText">Log your first pitch to get started.</p>
+            <div class="track" role="progressbar" id="goalBar" aria-label="Progress toward goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
+            <form id="goalForm" style="margin-top: 18px;">
+                <div class="field">
+                    <label for="goal">Goal velocity (mph)</label>
+                    <input id="goal" type="number" min="1" max="130" step="0.1" value="90" required>
+                </div>
+                <button class="secondary" type="submit">Update goal</button>
+            </form>
+        </div>
+
+        <!-- Pitch chart -->
+        <div class="panel">
+            <h2>Last 12 pitches</h2>
+            <p class="muted">Each bar shows the speed of one pitch. Green means you reached your goal.</p>
+            <div id="chart" class="chart" aria-label="Pitch velocity chart"></div>
+        </div>
+
+        <!-- Previous pitches -->
+        <div class="panel">
+            <h2>Pitch history</h2>
+            <table><thead><tr><th>Pitch</th><th>Speed</th><th>Type</th><th>Action</th></tr></thead><tbody id="history"></tbody></table>
+            <p class="muted" id="historyNote">Pitches are saved in this browser.</p>
+            <div class="actions">
+                <button class="secondary" id="sample" type="button">Try sample pitches</button>
+                <button class="secondary" id="clear" type="button">Clear all</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Variables for pitches and goal
+        let pitches = [];
+        let goal = 90;
+        const key = "roadTo90-pitches";
+        const goalKey = "roadTo90-goal";
+
+        // Load saved from a previous visit
+        try {
+            const saved = JSON.parse(localStorage.getItem(key) || "[]");
+            if (Array.isArray(saved)) {
+                pitches = saved.filter(pitch => pitch && Number.isFinite(pitch.speed) && pitch.speed > 0 && pitch.speed <= 130 && typeof pitch.type === "string");
+            }
+            const savedGoal = Number(localStorage.getItem(goalKey));
+            if (savedGoal > 0 && savedGoal <= 130) goal = savedGoal;
+        } catch (error) {
+            pitches = [];
+        }
+        document.getElementById("goal").value = goal;
+
+        function savePitches() {
+            try {
+                localStorage.setItem(key, JSON.stringify(pitches));
+                localStorage.setItem(goalKey, goal);
+            } catch (error) {
+                document.getElementById("historyNote").textContent = "Browser storage is unavailable. Pitches will reset when you leave.";
+            }
+        }
+
+        function showMessage(message) {
+            document.getElementById("message").textContent = message;
+        }
+
+        // Calculate and display stats
+        function updatePage() {
+            let total = pitches.length;
+            let sum = 0;
+            let fastest = 0;
+            for (let i = 0; i < total; i++) {
+                sum += pitches[i].speed;
+                if (pitches[i].speed > fastest) fastest = pitches[i].speed;
+            }
+            document.getElementById("total").textContent = total;
+            document.getElementById("average").textContent = total ? (sum / total).toFixed(1) : "—";
+            document.getElementById("fastest").textContent = total ? fastest.toFixed(1) : "—";
+            let percent = Math.min(100, fastest / goal * 100);
+            document.getElementById("progress").style.width = percent + "%";
+            document.getElementById("goalBar").setAttribute("aria-valuenow", Math.round(percent));
+            document.getElementById("goalText").textContent = !total ? "Log your first pitch to get started." : fastest >= goal ? "Goal reached! Your fastest pitch is " + fastest.toFixed(1) + " mph." : (goal - fastest).toFixed(1) + " mph until your " + goal + " mph goal.";
+
+            // Generate chart
+            const chart = document.getElementById("chart");
+            chart.replaceChildren();
+            let recent = pitches.slice(-12);
+            let scale = Math.max(goal, fastest, 1);
+            if (!recent.length) chart.textContent = "No pitches logged yet.";
+            for (let i = 0; i < recent.length; i++) {
+                let group = document.createElement("div");
+                group.className = "bar-group";
+                let speed = document.createElement("strong");
+                speed.textContent = recent[i].speed.toFixed(1);
+                let bar = document.createElement("div");
+                bar.className = recent[i].speed >= goal ? "bar goal" : "bar";
+                bar.style.height = Math.max(3, recent[i].speed / scale * 130) + "px";
+                let number = document.createElement("span");
+                number.textContent = "P" + (total - recent.length + i + 1);
+                group.append(speed, bar, number);
+                chart.appendChild(group);
+            }
+
+            // Display each pitch in the table
+            let history = document.getElementById("history");
+            history.replaceChildren();
+            if (!total) {
+                let empty = history.insertRow();
+                let cell = empty.insertCell();
+                cell.colSpan = 4;
+                cell.textContent = "Your pitches will show up here.";
+            }
+            for (let i = total - 1; i >= 0; i--) {
+                let row = history.insertRow();
+                row.insertCell().textContent = i + 1;
+                row.insertCell().textContent = pitches[i].speed.toFixed(1) + " mph";
+                row.insertCell().textContent = pitches[i].type;
+                let button = document.createElement("button");
+                button.textContent = "Remove";
+                button.className = "secondary delete";
+                button.addEventListener("click", function () {
+                    pitches.splice(i, 1);
+                    savePitches();
+                    updatePage();
+                    showMessage("Pitch removed.");
+                });
+                row.insertCell().appendChild(button);
+            }
+        }
+
+        // Add a new pitch
+        document.getElementById("pitchForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const speed = Number(document.getElementById("velocity").value);
+            if (!Number.isFinite(speed) || speed < 1 || speed > 130) return;
+            const type = document.getElementById("pitchType").value;
+            pitches.push({speed: speed, type: type});
+            savePitches();
+            updatePage();
+            showMessage(speed.toFixed(1) + " mph " + type.toLowerCase() + " added.");
+            document.getElementById("velocity").value = "";
+            document.getElementById("velocity").focus();
+        });
+
+        // Change goal
+        document.getElementById("goalForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const value = Number(document.getElementById("goal").value);
+            if (!Number.isFinite(value) || value < 1 || value > 130) return;
+            goal = value;
+            savePitches();
+            updatePage();
+            showMessage("Goal updated to " + goal + " mph.");
+        });
+
+        // Sample data and reset
+        document.getElementById("sample").addEventListener("click", function () {
+            if (pitches.length && !confirm("Add five fictional sample pitches to your current history?")) return;
+            pitches.push({speed: 82, type: "Fastball (sample)"}, {speed: 84.5, type: "Fastball (sample)"}, {speed: 81, type: "Slider (sample)"}, {speed: 85, type: "Fastball (sample)"}, {speed: 86.2, type: "Fastball (sample)"});
+            savePitches();
+            updatePage();
+            showMessage("Fictional sample pitches added.");
+        });
+
+        document.getElementById("clear").addEventListener("click", function () {
+            if (pitches.length && confirm("Clear all pitches from this browser?")) {
+                pitches = [];
+                savePitches();
+                updatePage();
+                showMessage("Pitch history cleared.");
+            }
+        });
+
+        updatePage();
+    </script>
+</body>
+</html>
